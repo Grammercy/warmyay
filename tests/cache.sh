@@ -37,12 +37,12 @@ for VERSION in 2 3; do
  export VERSION
  sed -i "s/^pkgver=.*/pkgver=$VERSION/" sample.git/PKGBUILD
  (cd sample.git && makepkg --printsrcinfo >.SRCINFO && git add . && git -c user.name=test -c user.email=test@example.org commit -qm "$VERSION")
- "$bin" preload aur
- "$bin" preload aur
+ (cd "$(dirname "$bin")" && WARMYAY_LOCAL_BUILD=1 go test -run "^TestLocalBuild$" -count=1 .)
+ (cd "$(dirname "$bin")" && WARMYAY_LOCAL_BUILD=1 go test -run "^TestLocalBuild$" -count=1 .)
  archive=$(cd cache/yay/sample && makepkg --packagelist)
  test "$(pacman -Qp "$archive")" = "sample $VERSION-1"
  test "$(bsdtar -xOf "$archive" usr/share/sample/version)" = "$VERSION"
- /usr/bin/yay -B --noconfirm "$FIXTURE/cache/yay/sample" 2>&1 | tee "$FIXTURE/result"
+ "$bin" -B --noconfirm "$FIXTURE/cache/yay/sample" 2>&1 | tee "$FIXTURE/result"
  grep -q "already made" "$FIXTURE/result"
 done
 diff <(printf '2\n3\n') builds

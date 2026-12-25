@@ -4,7 +4,7 @@ Description=Preload repo updates without installing
 [Service]
 Type=oneshot
 EnvironmentFile=-/etc/warmyay.conf
-ExecStart=/usr/local/bin/warmyay preload repo
+ExecStart=/usr/bin/warmyay preload repo
 Nice=15
 IOSchedulingClass=idle
 TimeoutStartSec=3h

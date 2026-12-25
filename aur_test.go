@@ -54,7 +54,7 @@ esac`)
 	run := func(mode string, wantErr bool) {
 		t.Helper()
 		t.Setenv("MODE", mode)
-		if err := warmAUR(context.Background()); (err != nil) != wantErr {
+		if err := warmAUR(context.Background(), "yay"); (err != nil) != wantErr {
 			t.Fatalf("%s: %v", mode, err)
 		}
 	}
@@ -87,5 +87,14 @@ esac`)
 	b, _ = os.ReadFile(filepath.Join(dir, "cache/split/PKGBUILD"))
 	if string(b) != "local edits\n" {
 		t.Fatal("local edits lost")
+	}
+}
+
+func TestLocalBuild(t *testing.T) {
+	if os.Getenv("WARMYAY_LOCAL_BUILD") != "1" {
+		t.Skip("run make integration")
+	}
+	if err := warmAUR(context.Background(), "yay"); err != nil {
+		t.Fatal(err)
 	}
 }

@@ -4,7 +4,7 @@ Description=Preload aur updates without installing
 [Service]
 Type=oneshot
 EnvironmentFile=-/etc/warmyay.conf
-ExecStart=/usr/local/bin/warmyay preload aur
+ExecStart=/usr/bin/warmyay preload aur
 Nice=15
 IOSchedulingClass=idle
 TimeoutStartSec=3h

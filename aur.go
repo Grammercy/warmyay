@@ -18,6 +18,9 @@ var aurName = regexp.MustCompile(`^[a-zA-Z0-9@_+][a-zA-Z0-9@._+-]*$`)
 
 func aurCommand(ctx context.Context, dir string, env []string, name string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, name, args...)
+	if name == "/proc/self/exe" {
+		cmd.Args[0] = "warmyay-query"
+	}
 	cmd.Dir = dir
 	cmd.Env = append(cmd.Environ(), "LC_ALL=C", "LANGUAGE=C", "GIT_TERMINAL_PROMPT=0")
 	cmd.Env = append(cmd.Env, env...)
@@ -33,7 +36,7 @@ func aurCommand(ctx context.Context, dir string, env []string, name string, args
 		var e *exec.ExitError
 		if errors.As(err, &e) {
 			// yay -Qu exits 1 without a diagnostic when its update list is empty.
-			if name == "yay" && args[0] == "-Qum" && e.ExitCode() == 1 && len(out) == 0 && len(e.Stderr) == 0 {
+			if args[0] == "-Qum" && e.ExitCode() == 1 && len(out) == 0 && len(e.Stderr) == 0 {
 				return "", nil
 			}
 			return "", fmt.Errorf("%s %v: %w: %s", name, args, err, strings.TrimSpace(string(e.Stderr)))
@@ -42,12 +45,12 @@ func aurCommand(ctx context.Context, dir string, env []string, name string, args
 	return strings.TrimSpace(string(out)), err
 }
 
-func warmAUR(ctx context.Context) error {
-	list, err := aurCommand(ctx, "", nil, "yay", "-Qum", "--aur", "--devel=false", "--color", "never")
+func warmAUR(ctx context.Context, query string) error {
+	list, err := aurCommand(ctx, "", nil, query, "-Qum", "--aur", "--devel=false", "--color", "never")
 	if err != nil || list == "" {
 		return err
 	}
-	cfg, err := aurCommand(ctx, "", nil, "yay", "-Pg")
+	cfg, err := aurCommand(ctx, "", nil, query, "-Pg")
 	if err != nil {
 		return err
 	}
@@ -68,7 +71,7 @@ func warmAUR(ctx context.Context) error {
 		installed[f[0]] = f[1]
 		args = append(args, f[0])
 	}
-	info, err := aurCommand(ctx, "", nil, "yay", args...)
+	info, err := aurCommand(ctx, "", nil, query, args...)
 	if err != nil {
 		return err
 	}

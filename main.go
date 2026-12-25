@@ -11,9 +11,15 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/Grammercy/warmyay/internal/cli"
 )
 
 func main() {
+	if os.Args[0] == "warmyay-query" {
+		cli.Run()
+		return
+	}
 	if err := run(os.Args[1:]); err != nil {
 		if exit, ok := err.(*exec.ExitError); ok {
 			if status := exit.Sys().(syscall.WaitStatus); status.Signaled() {
@@ -61,19 +67,18 @@ func run(args []string) error {
 		defer lock.Close()
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
-		return warmAUR(ctx)
+		return warmAUR(ctx, "/proc/self/exe")
 	}
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Println("warmyay preload aur|repo   Prepare updates without installing\nAll other arguments go to yay.")
+		fmt.Println("warmyay preload aur|repo   Prepare updates without installing\nUse standard yay options below.")
 	}
 	lock, err := cacheLock(syscall.LOCK_SH)
 	if err != nil {
 		return err
 	}
 	defer lock.Close()
-	cmd := exec.Command("yay", args...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	return cmd.Run()
+	cli.Run()
+	return nil
 }
 
 func cacheLock(mode int) (*os.File, error) {
